@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulsa aquí</title>
+<meta name="claude:search" content="Página sorpresa con un botón que dice Pulsa aquí. Al pulsarlo aparecen confeti, corazones, cupidos y un mensaje de broma sobre fondo rosa.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#ffe3ee;--brillo:#fff6fa;--tinta:#a3124f;--boton:#e8246b;--sombra:#9c0f46;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#2b0718;--brillo:#5a1235;--tinta:#ffc2d9;color-scheme:dark}}
+:root[data-theme="dark"]{--fondo:#2b0718;--brillo:#5a1235;--tinta:#ffc2d9;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,var(--brillo),var(--fondo) 70%);font-family:Pacifico,"Brush Script MT",cursive;color:var(--tinta);text-align:center}
+button{position:relative;z-index:2;font:inherit;font-size:clamp(1.8rem,7vw,2.8rem);color:#fff;background:var(--boton);border:0;border-radius:99px;padding:.6em 1.6em;box-shadow:0 8px 0 var(--sombra);cursor:pointer}
+button:active{transform:translateY(6px);box-shadow:0 2px 0 var(--sombra)}
+button:focus-visible{outline:4px solid var(--tinta);outline-offset:6px}
+h1{position:relative;z-index:2;margin:0 5vw;font-weight:400;font-size:clamp(3rem,13vw,8rem);line-height:1.35;animation:pop .8s cubic-bezier(.2,1.8,.4,1) both}
+.otra{position:fixed;left:50%;translate:-50% 0;bottom:calc(24px + env(safe-area-inset-bottom,0px));font-size:1.1rem;white-space:nowrap}
+[hidden]{display:none}
+.p{position:fixed;top:0;left:0;pointer-events:none;z-index:1;will-change:transform}
+@keyframes pop{from{transform:scale(0) rotate(-12deg)}to{transform:none}}
+</style>
+</head>
+<body>
+<main aria-live="polite">
+  <button id="btn">Pulsa aquí</button>
+  <h1 id="msg" hidden>Eres imbecil Eva 💘</h1>
+</main>
+<button class="otra" id="otra" hidden>Otra vez</button>
+<script>
+const btn=document.getElementById('btn'),msg=document.getElementById('msg'),otra=document.getElementById('otra');
+const colores=['#ff2d75','#ffb703','#8ecae6','#b5179e','#80ed99','#ff8fab'];
+const azar=(a,b)=>a+Math.random()*(b-a);
+
+function pieza(emoji){
+  const e=document.createElement('span');
+  e.className='p';
+  e.setAttribute('aria-hidden','true');
+  if(emoji){e.textContent=emoji;e.style.fontSize=azar(22,54)+'px';}
+  else{e.style.cssText=`width:${azar(6,11)}px;height:${azar(10,18)}px;background:${colores[Math.random()*colores.length|0]}`;}
+  document.body.appendChild(e);
+  return e;
+}
+function lanzar(e,frames,opts){e.animate(frames,{fill:'both',...opts}).onfinish=()=>e.remove();}
+
+function explosion(){
+  const cx=innerWidth/2,cy=innerHeight/2;
+  for(let i=0;i<130;i++){
+    const a=azar(0,Math.PI*2),d=azar(80,Math.max(cx,cy));
+    const x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;
+    lanzar(pieza(),[
+      {transform:`translate(${cx}px,${cy}px) rotate(0deg)`},
+      {transform:`translate(${x}px,${y}px) rotate(${azar(-500,500)}deg)`,offset:.35},
+      {transform:`translate(${x}px,${innerHeight+60}px) rotate(${azar(-900,900)}deg)`}
+    ],{duration:azar(2000,3800),easing:'ease-out'});
+  }
+}
+function lluvia(){
+  const corazones=['❤️','💖','💕','💗','💘'];
+  for(let i=0;i<60;i++){
+    const x=azar(0,innerWidth-30),e=i%3?pieza(corazones[i%5]):pieza();
+    lanzar(e,[
+      {transform:`translate(${x}px,-70px) rotate(0deg)`},
+      {transform:`translate(${x+azar(-90,90)}px,${innerHeight+70}px) rotate(${azar(-180,180)}deg)`}
+    ],{duration:azar(3000,6000),delay:azar(0,2500)});
+  }
+}
+function cupidos(){
+  for(let i=0;i<6;i++){
+    const e=pieza('👼');
+    e.textContent='👼🏹';
+    e.style.fontSize=azar(34,60)+'px';
+    const izq=i%2===0,y=azar(20,innerHeight-90);
+    const de=izq?-150:innerWidth+30,a=izq?innerWidth+30:-150;
+    lanzar(e,[0,.25,.5,.75,1].map((t,n)=>({transform:`translate(${de+(a-de)*t}px,${y+(n%2?-45:25)}px)`})),
+      {duration:azar(4500,7000),delay:i*500});
+  }
+}
+let timer;
+function fiesta(){explosion();lluvia();cupidos();}
+btn.onclick=()=>{
+  btn.hidden=true;msg.hidden=false;otra.hidden=false;
+  fiesta();
+  timer=setInterval(lluvia,3500);
+};
+otra.onclick=()=>{explosion();cupidos();};
+document.addEventListener('visibilitychange',()=>{
+  clearInterval(timer);
+  if(!document.hidden&&!msg.hidden)timer=setInterval(lluvia,3500);
+});
+</script>
+</body>
+</html>
