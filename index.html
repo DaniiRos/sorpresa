@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pulsa aquí</title>
-<meta name="claude:search" content="Página sorpresa con un botón que dice Pulsa aquí. Al pulsarlo aparecen confeti, corazones, cupidos y un mensaje de broma sobre fondo rosa.">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Página sorpresa con un botón que dice Pulsa aquí. Al pulsarlo aparecen confeti, corazones, cupidos y un mensaje de amor sobre fondo rosa.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--fondo:#ffe3ee;--brillo:#fff6fa;--tinta:#a3124f;--boton:#e8246b;--sombra:#9c0f46;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#2b0718;--brillo:#5a1235;--tinta:#ffc2d9;color-scheme:dark}}
@@ -20,16 +20,53 @@ h1{position:relative;z-index:2;margin:0 5vw;font-weight:400;font-size:clamp(3rem
 [hidden]{display:none}
 .p{position:fixed;top:0;left:0;pointer-events:none;z-index:1;will-change:transform}
 @keyframes pop{from{transform:scale(0) rotate(-12deg)}to{transform:none}}
+
+body{display:block;overflow-x:hidden;min-height:100%;height:auto;font-family:Outfit,system-ui,sans-serif;line-height:1.5;background:radial-gradient(circle at 15% 10%,var(--brillo),transparent 45%),radial-gradient(circle at 90% 60%,#ff8fab55,transparent 40%),var(--fondo)}
+header,footer,section,.hero{max-width:1000px;margin:0 auto;padding:20px 24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-family:Pacifico,cursive;font-size:1.5rem}
+nav a{color:inherit;text-decoration:none;font-weight:600;margin-left:20px}
+.hero{min-height:68vh;display:grid;place-content:center;justify-items:center}
+.hero h2{font-size:clamp(2.4rem,8vw,5rem);font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em}
+.hero p{font-size:1.2rem;max-width:30em}
+button{font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,#ff4d8d,#d6145f);box-shadow:0 8px 0 var(--sombra),0 18px 40px #e8246b66}
+h1{font-family:Pacifico,cursive;margin:0}
+.barra{width:min(320px,80vw);height:12px;border-radius:9px;background:#e8246b33;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--boton);transition:width .3s}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));padding:0;list-style:none}
+.cards li{background:var(--brillo);border:1px solid #e8246b33;border-radius:20px;padding:22px}
+.cards b{display:block;font-size:1.2rem}
+section h3{font-size:1.8rem;margin:0}
+footer{font-size:.9rem;opacity:.8}
+.otra{font-size:1rem;z-index:3}
 </style>
 </head>
 <body>
-<main aria-live="polite">
-  <button id="btn">Pulsa aquí</button>
-  <h1 id="msg" hidden>Eres imbecil Eva 💘</h1>
+<header><span class="logo">💘</span><nav><a href="#como">Cómo funciona</a></nav></header>
+<main>
+<div class="hero" aria-live="polite">
+  <div id="inicio">
+    <h2>Tienes un mensaje muy especial</h2>
+    <p style="margin-inline:auto">Nuestro equipo de cupidos lo ha preparado con muchísimo cariño. Solo tú puedes abrirlo.</p>
+    <button id="btn">Pulsa aquí</button>
+  </div>
+  <div id="carga" hidden><p id="estado"></p><div class="barra"><i id="relleno"></i></div></div>
+  <h1 id="msg" hidden>Te quiero Eva 💘</h1>
+</div>
+<section id="como">
+  <h3>Cómo funciona</h3>
+  <ul class="cards">
+    <li><b>💌 Recibes el enlace</b>Alguien ha pensado en ti y te lo ha enviado.</li>
+    <li><b>👆 Pulsas el botón</b>Un solo toque. Sin registros ni contraseñas.</li>
+    <li><b>🎉 Te emocionas</b>Y sonríes. Cupido no falla.</li>
+  </ul>
+</section>
 </main>
+<footer>Hecho con mucho cariño.</footer>
 <button class="otra" id="otra" hidden>Otra vez</button>
 <script>
-const btn=document.getElementById('btn'),msg=document.getElementById('msg'),otra=document.getElementById('otra');
+const $=id=>document.getElementById(id);
+const btn=$('btn'),msg=$('msg'),otra=$('otra');
 const colores=['#ff2d75','#ffb703','#8ecae6','#b5179e','#80ed99','#ff8fab'];
 const azar=(a,b)=>a+Math.random()*(b-a);
 
@@ -78,11 +115,16 @@ function cupidos(){
   }
 }
 let timer;
-function fiesta(){explosion();lluvia();cupidos();}
-btn.onclick=()=>{
-  btn.hidden=true;msg.hidden=false;otra.hidden=false;
-  fiesta();
+function revelar(){
+  $('carga').hidden=true;msg.hidden=false;otra.hidden=false;
+  explosion();lluvia();cupidos();
   timer=setInterval(lluvia,3500);
+}
+btn.onclick=()=>{
+  $('inicio').hidden=true;$('carga').hidden=false;scrollTo(0,0);
+  const pasos=['Despertando a los cupidos…','Afilando las flechas…','Envolviendo tu mensaje con cariño…'];
+  pasos.forEach((t,i)=>setTimeout(()=>{$('estado').textContent=t;$('relleno').style.width=(i+1)*33.4+'%';},i*900));
+  setTimeout(revelar,2900);
 };
 otra.onclick=()=>{explosion();cupidos();};
 document.addEventListener('visibilitychange',()=>{
